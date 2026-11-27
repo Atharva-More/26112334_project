@@ -243,30 +243,32 @@ class LearnedModel:
     """Gradient-boosted trees on the bubble features (3 classes). Small, fast, CPU-only."""
     name = "learned"
 
-    def __init__(self, clf=None):
+    def __init__(self, clf=None, features=None):
         self.clf = clf
+        self.features = list(features or FEATURES)
 
     def fit(self, X: pd.DataFrame, y: np.ndarray, sample_weight=None):
         from sklearn.ensemble import HistGradientBoostingClassifier
         self.clf = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.08, max_leaf_nodes=31,
                                                   l2_regularization=1.0, random_state=0)
-        self.clf.fit(X[FEATURES], y, sample_weight=sample_weight)
+        self.clf.fit(X[self.features], y, sample_weight=sample_weight)
         return self
 
     def predict_proba(self, X: pd.DataFrame) -> np.ndarray:
-        p = self.clf.predict_proba(X[FEATURES])
+        p = self.clf.predict_proba(X[self.features])
         out = np.zeros((len(X), 3))
         out[:, self.clf.classes_] = p
         return out
 
     def save(self, path):
         import joblib
-        joblib.dump({"clf": self.clf, "features": FEATURES}, path)
+        joblib.dump({"clf": self.clf, "features": self.features}, path)
 
     @classmethod
     def load(cls, path):
         import joblib
-        return cls(joblib.load(path)["clf"])
+        d = joblib.load(path)
+        return cls(d["clf"], d.get("features"))
 
 
 # ============================================================================ decisions

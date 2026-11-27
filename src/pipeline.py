@@ -30,9 +30,12 @@ def empty_prediction() -> dict:
 
 
 class OMRPipeline:
-    def __init__(self, models_dir: str | Path | None = None, templates_dir: str | Path | None = None):
+    def __init__(self, models_dir: str | Path | None = None, templates_dir: str | Path | None = None,
+                 reg_stages: dict | None = None, relocate_rows: bool = True):
+        """reg_stages / relocate_rows: only for ablation experiments; defaults = the full system."""
         root = Path(__file__).resolve().parents[1]
-        self.registrar = Registrar(templates_dir or root / "data" / "templates")
+        self.registrar = Registrar(templates_dir or root / "data" / "templates", stages=reg_stages)
+        self.relocate_rows = relocate_rows
         self.model, self.t_fill, self.t_sloppy, self.t_second = default_model(models_dir or root / "models")
 
     def process(self, image) -> tuple[dict, dict]:
@@ -49,7 +52,7 @@ class OMRPipeline:
             if not reg.ok:
                 diag["status"] = "registration_failed"
                 return pred, diag
-            feats = extract_features(reg.warped, reg.layout)
+            feats = extract_features(reg.warped, reg.layout, relocate=self.relocate_rows)
             res = decide(feats, self.model.predict_proba(feats), self.t_fill, self.t_sloppy,
                          sn_reliable=reg.layout.get("student_number_reliable", True), t_second=self.t_second)
             pred["student_number"] = res["student_number"]

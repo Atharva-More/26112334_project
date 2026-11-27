@@ -101,7 +101,15 @@ Current results (class dataset, **validation** split, 447 images / 150 forms):
 | images processed (registered) | 97.3 % |
 | time per image (Apple M-series CPU, single process) | ~1.3 s |
 
-Test-split results: see the report (`<to be filled after the final run>`).
+Final results on the held-out **test** split (428 images / 150 forms, evaluated once):
+
+| metric | all | real 0–9 sheet (p04, 31 images) |
+|---|---|---|
+| per-question accuracy | 97.4 % | 98.6 % |
+| student-number accuracy | 88.6 % | 96.8 % |
+| exact-form accuracy | 50.5 % | 74.2 % |
+| wrong letter among letters output | 0.09 % | |
+| images processed (registered) | 97.2 % | 100 % |
 
 ## 4. Reproducing everything
 

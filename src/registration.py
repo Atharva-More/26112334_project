@@ -141,8 +141,13 @@ class RegistrationResult:
 
 # ============================================================================ registrar
 class Registrar:
+    STAGES = ("second_pass", "marks", "blocks", "rows", "slipfix")
+
     def __init__(self, template_dir: Path | str = DEFAULT_TEMPLATES, work_long: int = 1800,
-                 feat_scale: float = 0.5, search: int = 34):
+                 feat_scale: float = 0.5, search: int = 34, stages: dict | None = None):
+        """stages: switch refinement stages off for ablation experiments, e.g. {"marks": False}."""
+        self.stages = {k: True for k in self.STAGES}
+        self.stages.update(stages or {})
         template_dir = Path(template_dir)
         self.templates = {}
         for n in SHEETS:
@@ -518,7 +523,8 @@ class Registrar:
         sheet, sinfo = self.detect_sheet(wg)
         info.update(sinfo)
         # 2nd pass: block offsets measured on the coarse warp are good correspondences -> re-fit H
-        if refine:
+        S = self.stages
+        if refine and S["second_pass"]:
             off0, bad0 = self.refine(wg, sheet)
             if np.abs(off0[:, :2]).max() > 3 and (~bad0).sum() >= 8:
                 c = np.float32([[b["bbox"][0] + b["bbox"][2] / 2, b["bbox"][1] + b["bbox"][3] / 2] for b in self.blocks[sheet]])
@@ -530,7 +536,7 @@ class Registrar:
                     wg = to_gray(warped)
                     info["second_pass"] = True
         fld = None
-        mc = self.mark_correction(wg, sheet) if refine else None
+        mc = self.mark_correction(wg, sheet) if (refine and S["marks"]) else None
         if mc is not None:
             pairs, n_exp = mc
             info.update(marks_matched=f"{len(pairs)}/{n_exp}", mark_dy_max=round(float(np.abs(pairs[:, 2]).max()), 1),
@@ -539,14 +545,14 @@ class Registrar:
             wg = to_gray(warped)
         else:
             info["marks_matched"] = "0"
-        if refine:
+        if refine and S["blocks"]:
             off, bad = self.refine(wg, sheet)
             info.update(n_blocks_fixed=int(bad.sum()), max_offset=float(np.abs(off[:, :2]).max()),
                         block_score_median=round(float(np.median(off[:, 2])), 3))
         else:
             off = np.zeros((len(self.blocks[sheet]), 3))
         row_off = None
-        if refine:
+        if refine and S["rows"]:
             row_off = self.refine_rows(wg, sheet, off)
             info["row_score_median"] = round(float(np.median(row_off[:, 2])), 3)
             if info["row_score_median"] < 0.45:  # too blurry for row-level matching to be trusted
@@ -556,7 +562,7 @@ class Registrar:
         tight = self.verify(wg, tol=8)
         info["verify_final"] = round(tight, 3)
         lay["unreliable_questions"] = []
-        if refine:
+        if refine and S["slipfix"]:
             fixed, unreliable = self.fix_row_slips(wg, lay)
             lay["unreliable_questions"] = unreliable  # -> predict null for these
             info.update(row_slips_fixed=len(fixed), unreliable_questions=len(unreliable))
