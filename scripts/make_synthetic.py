@@ -332,10 +332,10 @@ def capture(page: np.ndarray, kind: str, rng) -> tuple[np.ndarray, np.ndarray]:
         jit = rng.uniform(0.01, 0.05)
         margin = None
     else:  # hard
-        out_w = int(rng.uniform(900, 2400))
-        s = out_w / tw * rng.uniform(0.6, 0.9)
+        out_w = int(rng.uniform(1200, 2400))  # WhatsApp-like low-res is ~1200-1600 px
+        s = out_w / tw * rng.uniform(0.72, 0.92)  # the sheet still fills most of the frame
         ang = rng.normal(0, 12) + (float(rng.choice([0, 90, 180, 270], p=[0.6, 0.15, 0.1, 0.15])))
-        jit = rng.uniform(0.04, 0.10)
+        jit = rng.uniform(0.025, 0.07)
         margin = None
     out_h = int(round(out_w * th / tw)) if kind == "scan" else int(round(out_w * rng.uniform(1.25, 1.45)))
     if kind != "scan" and ang % 180 > 45 and ang % 180 < 135:
@@ -347,7 +347,16 @@ def capture(page: np.ndarray, kind: str, rng) -> tuple[np.ndarray, np.ndarray]:
     pts = (src - [tw / 2, th / 2]) * s
     t = math.radians(ang)
     Rm = np.array([[math.cos(t), -math.sin(t)], [math.sin(t), math.cos(t)]])
-    dst = (pts @ Rm.T + c + rng.normal(0, jit * out_w, (4, 2))).astype(np.float32)
+    noise = rng.normal(0, jit * out_w, (4, 2))
+    for _ in range(30):  # the whole sheet must stay inside the frame (as in every real photo)
+        dst = (pts @ Rm.T + c + noise).astype(np.float32)
+        inside = (dst[:, 0] > 0.01 * out_w).all() and (dst[:, 0] < 0.99 * out_w).all() and \
+                 (dst[:, 1] > 0.01 * out_h).all() and (dst[:, 1] < 0.99 * out_h).all()
+        if inside:
+            break
+        pts *= 0.95
+        noise *= 0.95
+        c = 0.5 * c + 0.5 * np.array([out_w / 2, out_h / 2])
     H = cv2.getPerspectiveTransform(src, dst)
 
     if kind == "scan":
@@ -432,7 +441,7 @@ def generate_writer(job: tuple) -> tuple[list, list]:
             made.append(kind)
             img_rows.append({"image": f"images/{sid}/{fn}", "form_id": fid, "kind": kind, "template": tname,
                              "width": img.shape[1], "height": img.shape[0],
-                             "H_template_to_image": json.dumps(np.round(H, 6).tolist())})
+                             "H_template_to_image": json.dumps(H.tolist())})  # full precision: perspective terms are ~1e-6
         row = {"form_id": fid, "contributor": sid, "template": tname, "source": "synthetic",
                "student_number": f.student_number,
                "student_number_written": "".join(c if c.isdigit() else "-" for c in f.student_number)}
