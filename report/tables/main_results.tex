@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Final system on the class dataset. Validation was used for all tuning; the test split was evaluated once. Metrics per image (each form has up to three images).}
+\label{tab:main}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+split & images & forms & per-question acc. (\%) & student-number acc. (\%) & exact-form acc. (\%) & wrong letters / image & missed / image & processed (\%) \\
+\midrule
+val & 447 & 150 & 97.6 & 95.8 & 45.0 & 1.17 & 1.70 & 97.3 \\
+test & 428 & 150 & 97.4 & 88.5 & 50.5 & 0.63 & 2.45 & 97.2 \\
+test, real 0-9 sheet & 31 & 11 & 98.6 & 96.8 & 74.2 & 0.29 & 1.39 & 100.0 \\
+\bottomrule
+\end{tabular}
+\end{table}

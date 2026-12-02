@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Bubble-classifier ablation on validation: rule baseline, all features, and each feature group removed (accuracies in \%).}
+\label{tab:feat}
+\begin{tabular}{lrrrrr}
+\toprule
+model / features & question & invalid→null & stud. no. & exact form & wrong / img \\
+\midrule
+rule baseline (1 threshold) & 96.9 & 63.2 & 88.1 & 38.1 & 1.38 \\
+\textbf{all features} & \textbf{98.3} & \textbf{76.4} & \textbf{97.5} & \textbf{48.2} & \textbf{1.14} \\
+without red channel & 98.2 & 75.4 & 97.7 & 45.6 & 1.22 \\
+without centre/ring shape & 98.2 & 71.4 & 97.2 & 48.2 & 1.23 \\
+without own-blank baseline (excess) & 97.8 & 73.4 & 97.0 & 38.1 & 1.47 \\
+without writer-relative darkness & 98.1 & 74.3 & 97.7 & 39.2 & 1.24 \\
+without row context & 97.7 & 78.0 & 94.7 & 46.1 & 1.27 \\
+\bottomrule
+\end{tabular}
+\end{table}

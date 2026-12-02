@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Registration ablation (end-to-end, 149 validation images): stages added one at a time; accuracies in \%.}
+\label{tab:reg}
+\begin{tabular}{lrrrrrr}
+\toprule
+stages & question & question (hard) & stud. no. & exact form & wrong / img & processed \\
+\midrule
+1 SIFT homography only & 95.1 & 93.1 & 94.0 & 32.9 & 1.63 & 95.3 \\
+2 + 2nd-pass homography & 97.4 & 95.9 & 62.4 & 35.6 & 1.15 & 96.6 \\
+3 + timing-mark correction & 95.8 & 94.5 & 95.3 & 24.8 & 1.14 & 96.6 \\
+4 + block refinement & 98.0 & 96.6 & 96.0 & 44.3 & 1.04 & 96.6 \\
+5 + row refinement & 98.1 & 96.5 & 96.0 & 45.0 & 0.99 & 96.6 \\
+6 + row-slip check & 98.1 & 96.5 & 96.0 & 45.0 & 0.98 & 96.6 \\
+\textbf{7 + bubble-row relocation (FULL)} & \textbf{98.2} & \textbf{96.7} & \textbf{96.0} & \textbf{47.6} & \textbf{0.96} & \textbf{96.6} \\
+\bottomrule
+\end{tabular}
+\end{table}

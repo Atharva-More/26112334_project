@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Training-data ablation (bubble classifier retrained, evaluated on validation; accuracies in \%).}
+\label{tab:data}
+\begin{tabular}{lrrrrr}
+\toprule
+training data & question & answered & invalid→null & stud. no. & exact form \\
+\midrule
+synthetic only & 83.9 & 72.6 & 87.2 & 75.0 & 28.9 \\
+class only & 98.3 & 98.3 & 76.5 & 97.5 & 45.6 \\
+class + synthetic & 98.3 & 98.2 & 77.0 & 97.2 & 46.8 \\
+\textbf{class + synthetic + real 0-9} & \textbf{98.3} & \textbf{98.2} & \textbf{76.4} & \textbf{97.5} & \textbf{48.2} \\
+\bottomrule
+\end{tabular}
+\end{table}

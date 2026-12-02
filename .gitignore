@@ -6,3 +6,11 @@ data/*
 !data/README.md
 models/*.pth
 models/*.pt
+.venv/
+__pycache__/
+.DS_Store
+data/AI-for-Vision-Dataset/
+data/synthetic/
+data/stress_test/
+outputs/
+*.zip
